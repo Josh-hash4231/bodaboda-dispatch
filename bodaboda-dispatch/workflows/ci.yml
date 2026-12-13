@@ -1,1 +1,32 @@
 
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: [11, 17, 21]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - name: Build
+        run: bash build.sh
+      - name: Run tests
+        run: java -cp out bodasystem.TestRunner
+      - name: Console demo smoke test
+        run: java -jar dist/boda-dispatch.jar --console
+      - name: Upload jar
+        if: matrix.java == 21
+        uses: actions/upload-artifact@v4
+        with:
+          name: boda-dispatch-jar
+          path: dist/boda-dispatch.jar
